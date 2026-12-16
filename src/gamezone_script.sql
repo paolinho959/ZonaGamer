@@ -1,6 +1,9 @@
 CREATE DATABASE gamezone;
 
 USE gamezone;
+DROP TABLE IF EXISTS arriendo;
+DROP TABLE IF EXISTS cliente;
+
 CREATE TABLE cliente (
                          rut VARCHAR(12) PRIMARY KEY,
                          nombre VARCHAR(100) NOT NULL,
@@ -23,5 +26,12 @@ CREATE TABLE arriendo (
 );
 
 
+INSERT INTO cliente (rut, nombre, telefono) VALUES
+                                                ('12345678-9', 'Maria Perez', '912345678'),
+                                                ('98765432-1', 'Juan Soto', '987654321');
 
-
+INSERT INTO arriendo
+(codigo, fecha_arriendo, dias_arriendo, estado, tipo_arriendo, modelo_equipo,
+ controles_extra, incluye_juegos_extra, valor_total, cliente_rut) VALUES
+                                                                      ('A001', '2026-12-20', 3, 'PENDIENTE', 'Consola', 'PlayStation 5', 2, NULL, 42000, '12345678-9'),
+                                                                      ('A002', '2026-12-22', 2, 'PENDIENTE', 'Realidad Virtual', 'Meta Quest 3', NULL, TRUE, 34000, '98765432-1');

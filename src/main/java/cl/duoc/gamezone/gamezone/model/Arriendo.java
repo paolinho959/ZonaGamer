@@ -6,12 +6,11 @@ public abstract class Arriendo {
     private String codigo;
     private LocalDate fechaArriendo;
     private String estado;
+    private int diasArriendo;
     private Cliente cliente;
 
-    public Arriendo() {
-    }
 
-    public Arriendo(String codigo, LocalDate fechaArriendo, String estado) {
+    public Arriendo(String codigo, LocalDate fechaArriendo, String estado, int diasArriendo) {
         setCodigo(codigo);
         setFechaArriendo(fechaArriendo);
         setEstado(estado);
@@ -92,46 +91,40 @@ public abstract class Arriendo {
     }
 
     public String getModeloTabla() {
-        if (this instanceof ArriendoConsola) {
-            ArriendoConsola consola = (ArriendoConsola) this;
-            return consola.getModeloConsola();
-        } else if (this instanceof ArriendoRealidadVirtual) {
-            ArriendoRealidadVirtual realidadVirtual =
-                    (ArriendoRealidadVirtual) this;
-            return realidadVirtual.getModeloVisor();
-        }
-        return "Sin modelo";
+
+        return getModeloEquipo();
     }
 
     public String getDiasTabla() {
-        if (this instanceof ArriendoConsola) {
-            ArriendoConsola consola = (ArriendoConsola) this;
-            return String.valueOf(consola.getDiasArriendo());
-        } else if (this instanceof ArriendoRealidadVirtual) {
-            ArriendoRealidadVirtual realidadVirtual =
-                    (ArriendoRealidadVirtual) this;
-            return String.valueOf(realidadVirtual.getDiasArriendo());
-        }
-        return "0";
+        return String.valueOf(diasArriendo);
     }
 
     public String getControlesTabla() {
-        if (this instanceof ArriendoConsola) {
-            ArriendoConsola consola = (ArriendoConsola) this;
-            return String.valueOf(consola.getControlExtra());
-        }
+
         return "No aplica";
+    }
+    public int getDiasArriendo()  {
+        return diasArriendo;
+    }
+    public void setDiasArriendo(int diasArriendo){
+        if (diasArriendo < 1 || diasArriendo > 7){
+            throw new IllegalArgumentException("los dias de arriendo deben ser entre 1 y 7");
+
+        }
+        this.diasArriendo=diasArriendo;
+
+    }
+
+    public String getTotal(){
+        return "$"+calcularTotal();
     }
 
     public abstract int calcularTotal();
+    public abstract String getModeloEquipo();
+    public abstract String getTipoArriendo();
 
-    public String getTipoArriendo() {
-        return "Arriendo";
-    }
 
-    public String getTotal() {
-        return "$" + calcularTotal();
-    }
+
 
     @Override
     public String toString() {
@@ -139,6 +132,7 @@ public abstract class Arriendo {
                 "codigo='" + codigo + '\'' +
                 ", fechaArriendo=" + fechaArriendo +
                 ", estado=" + estado +
+                ", diasArriendo=" + diasArriendo+
                 ", cliente=" + cliente +
                 '}';
     }

@@ -3,23 +3,14 @@ import java.time.LocalDate;
 
 public class ArriendoConsola extends Arriendo implements Inventariable {
 
+    private String tipo = "consola";
     private String modeloConsola;
     private int controlExtra;
-    private int diasArriendo;
-
-    public ArriendoConsola() {
-        super();
-    }
-
-    public ArriendoConsola(String codigo, LocalDate fechaArriendo, String estado) {
-        super(codigo, fechaArriendo, estado);
-    }
 
     public ArriendoConsola(String codigo, LocalDate fechaArriendo, String estado, String modeloConsola, int controlExtra, int diasArriendo) {
-        super(codigo, fechaArriendo, estado);
+        super(codigo, fechaArriendo, estado,diasArriendo);
         setModeloConsola(modeloConsola);
         setControlExtra(controlExtra);
-        setDiasArriendo(diasArriendo);
     }
 
     public String getModeloConsola() {
@@ -46,26 +37,22 @@ public class ArriendoConsola extends Arriendo implements Inventariable {
         }
         this.controlExtra = controlExtra;
     }
-
-    public int getDiasArriendo() {
-        return diasArriendo;
+    @Override
+    public String getModeloEquipo(){
+        return modeloConsola;
     }
-
-    public void setDiasArriendo(int diasArriendo) {
-        if (diasArriendo < 1 || diasArriendo > 7) {
-            throw new IllegalArgumentException("Los días de arriendo deben ser entre 1 y 7");
-        }
-        this.diasArriendo = diasArriendo;
+    @Override
+    public String getTipoArriendo(){
+        return tipo;
     }
 
     @Override
     public int calcularTotal() {
-        return (12000 * diasArriendo) + (3000 * controlExtra);
+        return (12000 * getDiasArriendo()) + (3000 * controlExtra);
     }
-
     @Override
-    public String getTipoArriendo() {
-        return "Consola";
+    public String getControlesTabla(){
+        return String.valueOf(controlExtra);
     }
 
     @Override
@@ -74,7 +61,7 @@ public class ArriendoConsola extends Arriendo implements Inventariable {
                 "Código: " + getCodigo() + "\n" +
                 "Fecha: " + getFechaArriendo() + "\n" +
                 "Equipo: " + modeloConsola + "\n" +
-                "Días de arriendo: " + diasArriendo + "\n" +
+                "Días de arriendo: " + getDiasArriendo() + "\n" +
                 "Controles extra: " + controlExtra + "\n" +
                 "Total: $" + calcularTotal();
     }
@@ -84,7 +71,7 @@ public class ArriendoConsola extends Arriendo implements Inventariable {
         return "ArriendoConsola{" +
                 "modeloConsola='" + modeloConsola + '\'' +
                 ", controlExtra=" + controlExtra +
-                ", diasArriendo=" + diasArriendo +
+                ", diasArriendo=" + getDiasArriendo() +
                 '}';
     }
 }

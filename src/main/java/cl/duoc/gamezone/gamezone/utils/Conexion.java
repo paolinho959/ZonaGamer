@@ -7,7 +7,7 @@ public class Conexion {
     private Connection cone;
     public Conexion(){
         try{
-            String url = "jdbc:mysql://localhost:3306/zonagamer";
+            String url = "jdbc:mysql://localhost:3306/gamezone";
             String user = "root";
             String pass = "";
             cone = DriverManager.getConnection(url,user,pass);

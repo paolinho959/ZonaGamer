@@ -5,8 +5,6 @@ public class Cliente {
     private String nombreCompleto;
     private String telefono;
 
-    public Cliente() {
-    }
 
     public Cliente(String rut, String nombreCompleto, String telefono) {
         setRut(rut);
