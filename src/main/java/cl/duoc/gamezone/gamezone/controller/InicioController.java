@@ -19,7 +19,7 @@ public class InicioController {
 
     @FXML
     private void irVerArriendos() {
-        abrir("/cl/duoc/gamezone/gamezone/lista-arriendos-view.fxml");
+        abrir("/cl/duoc/gamezone/gamezone/lista-arriendo-view.fxml");
     }
 
     private void abrir(String ruta) {

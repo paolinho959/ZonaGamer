@@ -85,7 +85,6 @@ public class ArriendoController {
         validarPasoCliente();
     }
 
-    // Recibe el arriendo elegido en la tabla y deja el formulario listo para modificarlo.
     public void cargarParaModificar(Arriendo arriendo) {
         arriendoEnEdicion = arriendo;
         labeltitulo.setText("Modificando " + arriendo.getCodigo());
@@ -244,7 +243,7 @@ public class ArriendoController {
             mostrarMensaje(arriendoEnEdicion != null
                     ? "¡Arriendo modificado correctamente!"
                     : "¡Arriendo registrado correctamente!");
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/gamezone/gamezone/lista-arriendos-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/gamezone/gamezone/lista-arriendo-view.fxml"));
             Parent raiz = loader.load();
             ListaArriendosController tabla = loader.getController();
             tabla.resaltar(arriendo.getCodigo());
@@ -296,7 +295,7 @@ public class ArriendoController {
     private void volver() throws IOException {
         String destino = "/cl/duoc/gamezone/gamezone/inicio-view.fxml";
         if (arriendoEnEdicion != null) {
-            destino = "/cl/duoc/gamezone/gamezone/lista-arriendos-view.fxml";
+            destino = "/cl/duoc/gamezone/gamezone/lista-arriendo-view.fxml";
         }
         FXMLLoader loader = new FXMLLoader(getClass().getResource(destino));
         buttonVolver.getScene().setRoot(loader.load());

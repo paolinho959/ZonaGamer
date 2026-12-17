@@ -23,6 +23,8 @@
                     <TextField fx:id="textFieldBuscar" promptText="Buscar por código, cliente, modelo o tipo" HBox.hgrow="ALWAYS"/>
                     <Button fx:id="buttonModificar" onAction="#modificarArriendo" prefHeight="35" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px;" text="Modificar"/>
                     <Button fx:id="buttonEliminarArriendo" onAction="#eliminarArriendo" prefHeight="35" style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-size: 13px;" text="Eliminar"/>
+                    <ComboBox fx:id="comboBoxEstado" prefHeight="35" promptText="Estado"/>
+                    <Button fx:id="buttonCambiarEstado" onAction="#cambiarEstado" prefHeight="35" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-size: 13px;" text="Cambiar estado"/>
                 </HBox>
                 <TableView fx:id="tableViewArriendos" style="-fx-text-background-color: black;" VBox.vgrow="ALWAYS">
                     <columns>

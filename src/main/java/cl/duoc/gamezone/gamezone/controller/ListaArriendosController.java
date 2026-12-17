@@ -32,6 +32,8 @@ public class ListaArriendosController {
     @FXML private TableColumn<Arriendo, String> tableColumnDias;
     @FXML private TableColumn<Arriendo, String> tableColumnControles;
     @FXML private TableColumn<Arriendo, String> tableColumnTotal;
+    @FXML private ComboBox<String> comboBoxEstado;
+    @FXML private Button buttonCambiarEstado;
 
     private ArriendoRepository arriendoRepository = new ArriendoRepository();
     private ObservableList<Arriendo> arriendos = FXCollections.observableArrayList();
@@ -53,11 +55,23 @@ public class ListaArriendosController {
 
         tableViewArriendos.setItems(arriendosFiltrados);
 
-        // Modificar y Eliminar solo funcionan con una fila seleccionada.
+
         buttonModificar.disableProperty().bind(tableViewArriendos.getSelectionModel().selectedItemProperty().isNull());
         buttonEliminarArriendo.disableProperty().bind(tableViewArriendos.getSelectionModel().selectedItemProperty().isNull());
 
-        // Filtro en vivo: se actualiza con cada letra escrita.
+        try {
+            comboBoxEstado.getItems().setAll(arriendoRepository.obtenerEstados());
+        } catch (SQLException ex) {
+            mostrarMensaje("Error al cargar los estados: " + ex.getMessage());
+        }
+        comboBoxEstado.disableProperty().bind(tableViewArriendos.getSelectionModel().selectedItemProperty().isNull());
+        buttonCambiarEstado.disableProperty().bind(tableViewArriendos.getSelectionModel().selectedItemProperty().isNull());
+        tableViewArriendos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionado) -> {
+            if (seleccionado != null) {
+                comboBoxEstado.setValue(seleccionado.getEstado());
+            }
+        });
+
         textFieldBuscar.textProperty().addListener((obs, anterior, nuevo) -> filtrar(nuevo));
 
         try {
@@ -84,7 +98,6 @@ public class ListaArriendosController {
         return campo != null && campo.toLowerCase().contains(buscado);
     }
 
-    // La vista Nuevo arriendo la llama después de guardar para dejar la fila marcada.
     public void resaltar(String codigo) {
         for (Arriendo a : arriendos) {
             if (a.getCodigo().equals(codigo)) {
@@ -138,6 +151,31 @@ public class ListaArriendosController {
     private void volver() throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/gamezone/gamezone/inicio-view.fxml"));
         buttonVolver.getScene().setRoot(loader.load());
+    }
+
+    @FXML
+    private void cambiarEstado() {
+        Arriendo seleccionado = tableViewArriendos.getSelectionModel().getSelectedItem();
+        String nuevoEstado = comboBoxEstado.getValue();
+        if (seleccionado == null || nuevoEstado == null) {
+            return;
+        }
+        String estadoAnterior = seleccionado.getEstado();
+        try {
+            seleccionado.setEstado(nuevoEstado);
+            if (arriendoRepository.modificarArriendo(seleccionado.getCliente(), seleccionado)) {
+                tableViewArriendos.refresh();
+                mostrarMensaje("Estado actualizado a " + nuevoEstado + ".");
+            } else {
+                seleccionado.setEstado(estadoAnterior);
+                mostrarMensaje("No se pudo actualizar el estado.");
+            }
+        } catch (SQLException ex) {
+            seleccionado.setEstado(estadoAnterior);
+            mostrarMensaje("Error al actualizar el estado: " + ex.getMessage());
+        } catch (IllegalArgumentException ex) {
+            mostrarMensaje(ex.getMessage());
+        }
     }
 
     private void mostrarMensaje(String mensaje) {
