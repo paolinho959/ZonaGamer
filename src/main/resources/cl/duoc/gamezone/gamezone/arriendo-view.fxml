@@ -4,110 +4,103 @@
 <?import javafx.scene.layout.*?>
 <BorderPane prefHeight="900.0" prefWidth="1200.0" style="-fx-background-color: #090d25;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.gamezone.gamezone.controller.ArriendoController">
     <center>
-        <ScrollPane fitToWidth="true" fitToHeight="false" pannable="true" style="-fx-background: #090d25; -fx-background-color: #090d25;">
+        <ScrollPane fitToWidth="true" pannable="true" style="-fx-background: #090d25; -fx-background-color: #090d25;">
             <content>
-                <VBox spacing="18.0">
+                <VBox spacing="0">
                     <padding>
                         <Insets bottom="22" left="22" right="22" top="22"/>
                     </padding>
-                    <VBox prefHeight="120.0" spacing="6" style="-fx-background-color: linear-gradient(to right, #172554, #32146b, #102c64); -fx-background-radius: 14; -fx-border-color: #334baf; -fx-border-radius: 14;">
+                    <HBox alignment="CENTER_LEFT" spacing="16" style="-fx-background-color: #141a35; -fx-border-color: #303c72; -fx-border-width: 1 1 0 1;">
                         <padding>
-                            <Insets bottom="20" left="22" right="22" top="20"/>
+                            <Insets bottom="0" left="20" right="20" top="20"/>
                         </padding>
-                        <Label fx:id="labeltitulo" style="-fx-text-fill: white; -fx-font-size: 25px; -fx-font-weight: bold;" text="🎮 GAMEZONE - SISTEMA DE ARRIENDOS"/>
-                        <Label fx:id="labelsubtitulo" style="-fx-text-fill: #cbd5e1; -fx-font-size: 14px;" text="Registra y administra los arriendos de tus equipos"/></VBox>
-                    <HBox spacing="16">
-                        <VBox spacing="15" style="-fx-background-color: #141a35; -fx-background-radius: 14; -fx-border-color: #303c72; -fx-border-radius: 14;" HBox.hgrow="ALWAYS">
-                            <padding>
-                                <Insets bottom="20" left="20" right="20" top="20"/>
-                            </padding>
-                            <Label fx:id="labeldatosCliente" style="-fx-text-fill: white; -fx-font-size: 19px; -fx-font-weight: bold;" text="👤 DATOS DEL CLIENTE"/>
-                            <GridPane hgap="15" vgap="8">
-                                <columnConstraints>
-                                    <ColumnConstraints percentWidth="50"/>
-                                    <ColumnConstraints percentWidth="50"/>
-                                </columnConstraints>
-                                <Label fx:id="labelTexto" style="-fx-text-fill: #dbeafe;" text="Código de Arriendo" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                                <Label style="-fx-text-fill: #dbeafe;" text="Fecha de Arriendo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                                <TextField fx:id="textFieldCodigo" prefWidth="364.0" promptText="Ejemplo: A001" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                                <DatePicker fx:id="datePickerFechaArriendo" maxWidth="Infinity" promptText="Seleccionar fecha" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                                <rowConstraints>
-                                    <RowConstraints/>
-                                    <RowConstraints/>
-                                </rowConstraints>
-                            </GridPane>
-                            <Label fx:id="labelRutDelCliente" style="-fx-text-fill: #dbeafe;" text="RUT del Cliente"/>
-                            <TextField fx:id="textFieldRut" promptText="Ejemplo: 12345678-9"/>
-                            <Label fx:id="labelNombreCompleto" style="-fx-text-fill: #dbeafe;" text="Nombre Completo"/>
-                            <TextField fx:id="textFieldNombre" promptText="Ingresar nombre del cliente"/>
-                            <Label fx:id="labeltexto" style="-fx-text-fill: #dbeafe;" text="Teléfono"/><TextField fx:id="textFieldTelefono" promptText="Ejemplo: 912345678"/>
-                            <Separator/>
-                            <Label style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" text="🎮 TIPO DE ARRIENDO"/>
-                            <ComboBox fx:id="comboBoxTipoArriendo" maxWidth="Infinity" promptText="Seleccionar tipo de arriendo"/>
-                            <Label style="-fx-text-fill: #dbeafe;" text="Modelo del Equipo"/>
-                            <ComboBox fx:id="comboBoxModeloEquipo" maxWidth="Infinity" promptText="Seleccionar modelo"/>
-                            <GridPane hgap="15" vgap="8">
-                                <columnConstraints>
-                                    <ColumnConstraints percentWidth="50"/>
-                                    <ColumnConstraints percentWidth="50"/>
-                                </columnConstraints>
-                                <Label style="-fx-text-fill: #dbeafe;" text="Días de Arriendo (1 a 7)" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                                <Label style="-fx-text-fill: #dbeafe;" text="Controles Extra (0 a 3)" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                                <Spinner fx:id="spinnerDias" editable="true" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                                <Spinner fx:id="spinnerControles" editable="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                                <rowConstraints>
-                                    <RowConstraints/>
-                                    <RowConstraints/>
-                                </rowConstraints>
-                            </GridPane>
-                            <CheckBox fx:id="checkBoxJuegosExtra" style="-fx-text-fill: #cbd5e1;" text="Incluir paquete de juegos extra (+$4.000)"/>
-                        </VBox>
-                        <VBox minWidth="285.0" prefWidth="285.0" spacing="18" style="-fx-background-color: #141a35; -fx-background-radius: 14; -fx-border-color: #303c72; -fx-border-radius: 14;">
-                            <padding>
-                                <Insets bottom="20" left="18" right="18" top="20"/>
-                            </padding>
-                            <Label fx:id="labelResumenDelArriendo" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" text="▤ RESUMEN DEL ARRIENDO"/>
-                            <Label style="-fx-text-fill: #cbd5e1;" text="Equipo seleccionado:"/>
-                            <Label fx:id="labellEquipo" style="-fx-text-fill: #60a5fa; -fx-font-size: 17px; -fx-font-weight: bold;" text="Sin seleccionar"/>
-                            <Separator/>
-                            <Label style="-fx-text-fill: white;" text="Días de Arriendo: 1"/>
-                            <Label style="-fx-text-fill: white;" text="Accesorios extra:"/>
-                            <Label fx:id="labelAccesorios" style="-fx-text-fill: #cbd5e1;" text="Sin accesorios"/>
-                            <Separator/>
-                            <Label style="-fx-text-fill: #86efac; -fx-font-size: 17px; -fx-font-weight: bold;" text="TOTAL A PAGAR"/>
-                            <Label fx:id="labelTotal" style="-fx-text-fill: #4ade80; -fx-font-size: 32px; -fx-font-weight: bold;" text="0"/>
-                            <Button fx:id="buttonLimpiar" maxWidth="Infinity" onAction="#limpiarFormulario" prefHeight="48" style="-fx-background-color: #34366e; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;" text="⟳ Limpiar"/>
-                            <Button fx:id="buttonRegistrar" maxWidth="Infinity" onAction="#registrarArriendo" prefHeight="52" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-background-radius: 10;" text="✔ Registrar Arriendo"/>
-                            <Button fx:id="buttonModificar" maxWidth="Infinity" onAction="#modificarArriendo" prefHeight="52" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-background-radius: 10;" text="✎ Modificar Arriendo"/>
-                        </VBox>
+                        <Button fx:id="buttonVolver" onAction="#volver" style="-fx-background-color: #34366e; -fx-text-fill: white;" text="Volver"/>
+                        <Label fx:id="labeltitulo" style="-fx-text-fill: white; -fx-font-size: 19px; -fx-font-weight: bold;" text="Nuevo arriendo"/>
+                        <Region HBox.hgrow="ALWAYS"/>
                     </HBox>
-                    <VBox maxWidth="Infinity" spacing="15" style="-fx-background-color: #141a35; -fx-background-radius: 14; -fx-border-color: #303c72; -fx-border-radius: 14;">
+
+                    <VBox fx:id="vBoxPasoArriendo" spacing="15" style="-fx-background-color: #141a35; -fx-border-color: #303c72; -fx-border-width: 0 1 1 1;">
                         <padding>
                             <Insets bottom="20" left="20" right="20" top="20"/>
                         </padding>
-                        <Label style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;" text="📋 ARRIENDOS REGISTRADOS"/>
-                        <TextField fx:id="textFieldBuscar" promptText="Ingresar código (A001)"/>
-                        <HBox spacing="8">
-                            <Button fx:id="buttonBuscar" onAction="#buscarArriendo" prefHeight="35" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 8;" text="🔍 Buscar"/>
-                            <Button fx:id="buttonActualizar" onAction="#cargarTabla" prefHeight="35" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 8;" text="↻ Actualizar tabla"/>
+                        <Label style="-fx-text-fill: white; -fx-font-size: 19px; -fx-font-weight: bold;" text="DATOS DEL ARRIENDO"/>
+                        <GridPane hgap="15" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Código de Arriendo" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Fecha de Arriendo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                            <TextField fx:id="textFieldCodigo" promptText="Ejemplo: A003" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                            <DatePicker fx:id="datePickerFechaArriendo" maxWidth="Infinity" promptText="Seleccionar fecha" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                            <Label fx:id="labelErrorCodigo" style="-fx-text-fill: #f87171;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        </GridPane>
+                        <GridPane hgap="15" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Tipo de Arriendo" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Modelo del Equipo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                            <ComboBox fx:id="comboBoxTipoArriendo" maxWidth="Infinity" promptText="Seleccionar tipo de arriendo" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                            <ComboBox fx:id="comboBoxModeloEquipo" maxWidth="Infinity" promptText="Seleccionar modelo" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        </GridPane>
+                        <GridPane hgap="15" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Días de Arriendo (1 a 7)" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Controles Extra (0 a 3)" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                            <Spinner fx:id="spinnerDias" editable="true" maxWidth="Infinity" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                            <Spinner fx:id="spinnerControles" editable="true" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        </GridPane>
+                        <CheckBox fx:id="checkBoxJuegosExtra" style="-fx-text-fill: #cbd5e1;" text="Incluir paquete de juegos extra (+$4.000)"/>
+                        <Separator/>
+                        <HBox alignment="CENTER_LEFT" spacing="30">
+                            <VBox spacing="4">
+                                <Label style="-fx-text-fill: #cbd5e1;" text="Equipo seleccionado:"/>
+                                <Label fx:id="labellEquipo" style="-fx-text-fill: #60a5fa; -fx-font-size: 17px; -fx-font-weight: bold;" text="Sin seleccionar"/>
+                                <Label fx:id="labelAccesorios" style="-fx-text-fill: #cbd5e1;" text="Sin accesorios"/>
+                            </VBox>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <VBox alignment="CENTER_RIGHT" spacing="4">
+                                <Label style="-fx-text-fill: #86efac; -fx-font-size: 15px; -fx-font-weight: bold;" text="TOTAL A PAGAR"/>
+                                <Label fx:id="labelTotal" style="-fx-text-fill: #4ade80; -fx-font-size: 32px; -fx-font-weight: bold;" text="\$0"/>
+                            </VBox>
                         </HBox>
-                        <TableView fx:id="tableViewArriendos" prefHeight="350.0" prefWidth="1100.0" style="-fx-text-background-color: black;">
-                            <columns>
-                                <TableColumn fx:id="tableColumnCodigo" prefWidth="71.0" text="Código"/>
-                                <TableColumn fx:id="tableColumnFecha" prefWidth="100.0" text="Fecha"/>
-                                <TableColumn fx:id="tableColumnEstado" prefWidth="100.0" text="Estado"/>
-                                <TableColumn fx:id="tableColumnTipoArriendo" prefWidth="130.0" text="Tipo de Arriendo"/>
-                                <TableColumn fx:id="tableColumnRut" prefWidth="108.0" text="RUT Cliente"/>
-                                <TableColumn fx:id="tableColumnNombre" prefWidth="120.0" text="Nombre"/>
-                                <TableColumn fx:id="tableColumnTelefono" prefWidth="107.0" text="Teléfono"/>
-                                <TableColumn fx:id="tableColumnModelo" prefWidth="115.0" text="Modelo"/>
-                                <TableColumn fx:id="tableColumnDias" prefWidth="79.0" text="Días"/>
-                                <TableColumn fx:id="tableColumnControles" minWidth="0.0" prefWidth="107.0" text="Controles extra"/>
-                                <TableColumn fx:id="tableColumnTotal" prefWidth="73.0" text="Total"/>
-                            </columns>
-                        </TableView>
-                        <HBox alignment="CENTER_RIGHT">
-                            <Button fx:id="buttonEliminarArriendo" onAction="#eliminarArriendo" prefHeight="42" prefWidth="190" style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;" text="✖ Eliminar Arriendo"/>
+                        <HBox spacing="12">
+                            <Button fx:id="buttonLimpiar" onAction="#limpiarFormulario" prefHeight="48" prefWidth="160" style="-fx-background-color: #34366e; -fx-text-fill: white; -fx-font-size: 14px;" text="Limpiar"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="buttonSiguiente" onAction="#siguiente" prefHeight="48" prefWidth="200" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;" text="Siguiente"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox fx:id="vBoxPasoCliente" spacing="12" style="-fx-background-color: #141a35; -fx-border-color: #303c72; -fx-border-width: 0 1 1 1;">
+                        <padding>
+                            <Insets bottom="20" left="20" right="20" top="20"/>
+                        </padding>
+                        <Label style="-fx-text-fill: white; -fx-font-size: 19px; -fx-font-weight: bold;" text="DATOS DEL CLIENTE"/>
+                        <Label fx:id="labelResumenArriendo" style="-fx-text-fill: #60a5fa; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                        <GridPane hgap="15" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <Label style="-fx-text-fill: #dbeafe;" text="RUT del Cliente" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Nombre Completo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                            <TextField fx:id="textFieldRut" promptText="Ejemplo: 12345678-9" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                            <TextField fx:id="textFieldNombre" promptText="Ingresar nombre del cliente" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                            <Label fx:id="labelErrorRut" style="-fx-text-fill: #f87171;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                            <Label fx:id="labelErrorNombre" style="-fx-text-fill: #f87171;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                            <Label style="-fx-text-fill: #dbeafe;" text="Teléfono" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                            <TextField fx:id="textFieldTelefono" promptText="Ejemplo: 912345678" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                            <Label fx:id="labelErrorTelefono" style="-fx-text-fill: #f87171;" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                        </GridPane>
+                        <HBox spacing="12">
+                            <Button fx:id="buttonAtras" onAction="#atras" prefHeight="48" prefWidth="160" style="-fx-background-color: #34366e; -fx-text-fill: white; -fx-font-size: 14px;" text="Atrás"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="buttonRegistrar" onAction="#registrarArriendo" prefHeight="48" prefWidth="220" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;" text="Realizar arriendo"/>
                         </HBox>
                     </VBox>
                 </VBox>

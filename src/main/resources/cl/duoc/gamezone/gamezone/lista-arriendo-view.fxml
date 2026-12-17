@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane prefHeight="900.0" prefWidth="1200.0" style="-fx-background-color: #090d25;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.gamezone.gamezone.controller.ListaArriendosController">
+    <center>
+        <VBox spacing="0">
+            <padding>
+                <Insets bottom="22" left="22" right="22" top="22"/>
+            </padding>
+            <HBox alignment="CENTER_LEFT" spacing="16" style="-fx-background-color: #141a35; -fx-border-color: #303c72; -fx-border-width: 1 1 0 1;">
+                <padding>
+                    <Insets bottom="0" left="20" right="20" top="20"/>
+                </padding>
+                <Button fx:id="buttonVolver" onAction="#volver" style="-fx-background-color: #34366e; -fx-text-fill: white;" text="Volver"/>
+                <Label style="-fx-text-fill: white; -fx-font-size: 19px; -fx-font-weight: bold;" text="ARRIENDOS REGISTRADOS"/>
+            </HBox>
+            <VBox maxWidth="Infinity" spacing="15" style="-fx-background-color: #141a35; -fx-border-color: #303c72; -fx-border-width: 0 1 1 1;" VBox.vgrow="ALWAYS">
+                <padding>
+                    <Insets bottom="20" left="20" right="20" top="20"/>
+                </padding>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <TextField fx:id="textFieldBuscar" promptText="Buscar por código, cliente, modelo o tipo" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="buttonModificar" onAction="#modificarArriendo" prefHeight="35" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px;" text="Modificar"/>
+                    <Button fx:id="buttonEliminarArriendo" onAction="#eliminarArriendo" prefHeight="35" style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-size: 13px;" text="Eliminar"/>
+                </HBox>
+                <TableView fx:id="tableViewArriendos" style="-fx-text-background-color: black;" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="tableColumnCodigo" prefWidth="71.0" text="Código"/>
+                        <TableColumn fx:id="tableColumnFecha" prefWidth="100.0" text="Fecha"/>
+                        <TableColumn fx:id="tableColumnEstado" prefWidth="100.0" text="Estado"/>
+                        <TableColumn fx:id="tableColumnTipoArriendo" prefWidth="130.0" text="Tipo de Arriendo"/>
+                        <TableColumn fx:id="tableColumnRut" prefWidth="108.0" text="RUT Cliente"/>
+                        <TableColumn fx:id="tableColumnNombre" prefWidth="120.0" text="Nombre"/>
+                        <TableColumn fx:id="tableColumnTelefono" prefWidth="107.0" text="Teléfono"/>
+                        <TableColumn fx:id="tableColumnModelo" prefWidth="115.0" text="Modelo"/>
+                        <TableColumn fx:id="tableColumnDias" prefWidth="79.0" text="Días"/>
+                        <TableColumn fx:id="tableColumnControles" minWidth="0.0" prefWidth="107.0" text="Controles extra"/>
+                        <TableColumn fx:id="tableColumnTotal" prefWidth="73.0" text="Total"/>
+                    </columns>
+                </TableView>
+                <Label style="-fx-text-fill: #94a3b8;" text="Seleccione una fila para habilitar Modificar y Eliminar."/>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

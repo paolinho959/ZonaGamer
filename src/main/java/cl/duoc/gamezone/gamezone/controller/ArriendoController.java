@@ -1,23 +1,30 @@
 package cl.duoc.gamezone.gamezone.controller;
+
 import cl.duoc.gamezone.gamezone.model.Arriendo;
 import cl.duoc.gamezone.gamezone.model.ArriendoConsola;
 import cl.duoc.gamezone.gamezone.model.ArriendoRealidadVirtual;
 import cl.duoc.gamezone.gamezone.model.Cliente;
 import cl.duoc.gamezone.gamezone.repository.ArriendoRepository;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
+
+import java.io.IOException;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class ArriendoController {
+    @FXML private Label labeltitulo;
+    @FXML private Button buttonVolver;
+    @FXML private VBox vBoxPasoArriendo;
+    @FXML private VBox vBoxPasoCliente;
     @FXML private TextField textFieldCodigo;
     @FXML private DatePicker datePickerFechaArriendo;
-    @FXML private TextField textFieldRut;
-    @FXML private TextField textFieldNombre;
-    @FXML private TextField textFieldTelefono;
     @FXML private ComboBox<String> comboBoxTipoArriendo;
     @FXML private ComboBox<String> comboBoxModeloEquipo;
     @FXML private Spinner<Integer> spinnerDias;
@@ -26,29 +33,22 @@ public class ArriendoController {
     @FXML private Label labellEquipo;
     @FXML private Label labelAccesorios;
     @FXML private Label labelTotal;
-    @FXML private Button buttonEliminarArriendo;
-    @FXML private TableView<Arriendo> tableViewArriendos;
-    @FXML private TableColumn<Arriendo, String> tableColumnCodigo;
-    @FXML private TableColumn<Arriendo, String> tableColumnFecha;
-    @FXML private TableColumn<Arriendo, String> tableColumnEstado;
-    @FXML private TableColumn<Arriendo, String> tableColumnTipoArriendo;
-    @FXML private TableColumn<Arriendo, String> tableColumnRut;
-    @FXML private TableColumn<Arriendo, String> tableColumnNombre;
-    @FXML private TableColumn<Arriendo, String> tableColumnTelefono;
-    @FXML private TableColumn<Arriendo, String> tableColumnModelo;
-    @FXML private TableColumn<Arriendo, String> tableColumnDias;
-    @FXML private TableColumn<Arriendo, String> tableColumnControles;
-    @FXML private TableColumn<Arriendo, String> tableColumnTotal;
+    @FXML private Label labelErrorCodigo;
     @FXML private Button buttonLimpiar;
+    @FXML private Button buttonSiguiente;
+    @FXML private Label labelResumenArriendo;
+    @FXML private TextField textFieldRut;
+    @FXML private TextField textFieldNombre;
+    @FXML private TextField textFieldTelefono;
+    @FXML private Label labelErrorRut;
+    @FXML private Label labelErrorNombre;
+    @FXML private Label labelErrorTelefono;
+    @FXML private Button buttonAtras;
     @FXML private Button buttonRegistrar;
-    @FXML private Button buttonModificar;
-    @FXML private TextField textFieldBuscar;
-    @FXML private Button buttonBuscar;
-    @FXML private Button buttonActualizar;
-
-    private ArrayList<Arriendo> listaArriendos = new ArrayList<>();
 
     private ArriendoRepository arriendoRepository = new ArriendoRepository();
+    private List<String> codigosExistentes = new ArrayList<>();
+    private Arriendo arriendoEnEdicion = null;
 
     @FXML
     private void initialize() {
@@ -58,146 +58,86 @@ public class ArriendoController {
         comboBoxModeloEquipo.setDisable(true);
         spinnerControles.setDisable(true);
         checkBoxJuegosExtra.setDisable(true);
-        comboBoxTipoArriendo.setOnAction(e -> {
-            String tipo = comboBoxTipoArriendo.getValue();
-            if ("Consola".equals(tipo)) {
-                comboBoxModeloEquipo.getItems().setAll(
-                        "PlayStation 5",
-                        "Xbox Series X",
-                        "Nintendo Switch"
-                );
-                comboBoxModeloEquipo.setDisable(false);
-                spinnerControles.setDisable(false);
-                checkBoxJuegosExtra.setDisable(true);
-                checkBoxJuegosExtra.setSelected(false);
-            }else if ("Realidad Virtual".equals(tipo)) {
-                comboBoxModeloEquipo.getItems().setAll(
-                        "Meta Quest 3",
-                        "PlayStation VR2"
-                );
-                comboBoxModeloEquipo.setDisable(false);
-                spinnerControles.setDisable(true);
-                spinnerControles.getValueFactory().setValue(0);
-                checkBoxJuegosExtra.setDisable(false);
+
+        try {
+            for (Arriendo a : arriendoRepository.obtenerArriendos()) {
+                codigosExistentes.add(a.getCodigo());
             }
-            comboBoxModeloEquipo.setValue(null);
-            actualizarResumen();
-        });
-        comboBoxModeloEquipo.setOnAction(e -> actualizarResumen());
-        spinnerDias.valueProperty().addListener((observable, anterior, nuevo) -> actualizarResumen());
-        spinnerControles.valueProperty().addListener((observable, anterior, nuevo) -> actualizarResumen());
-        checkBoxJuegosExtra.setOnAction(e -> actualizarResumen());
-        tableViewArriendos.getSelectionModel().selectedItemProperty().addListener((observable, anterior, seleccionado) -> {
-                    if (seleccionado != null) {
-                        mostrarDatosArriendo(seleccionado);
-                    }
-                }
-        );
+        } catch (SQLException ex) {
+            mostrarMensaje("No se pudieron cargar los arriendos existentes: " + ex.getMessage());
+        }
+
+        comboBoxTipoArriendo.setOnAction(e -> alCambiarTipo());
+        comboBoxModeloEquipo.setOnAction(e -> alCambiarDatosArriendo());
+        spinnerDias.valueProperty().addListener((obs, anterior, nuevo) -> alCambiarDatosArriendo());
+        spinnerControles.valueProperty().addListener((obs, anterior, nuevo) -> alCambiarDatosArriendo());
+        checkBoxJuegosExtra.setOnAction(e -> alCambiarDatosArriendo());
+        textFieldCodigo.textProperty().addListener((obs, anterior, nuevo) -> alCambiarDatosArriendo());
+        datePickerFechaArriendo.valueProperty().addListener((obs, anterior, nuevo) -> alCambiarDatosArriendo());
+
+        textFieldRut.textProperty().addListener((obs, anterior, nuevo) -> validarPasoCliente());
+        textFieldNombre.textProperty().addListener((obs, anterior, nuevo) -> validarPasoCliente());
+        textFieldTelefono.textProperty().addListener((obs, anterior, nuevo) -> validarPasoCliente());
+
+        mostrarPaso(1);
         actualizarResumen();
-        cargarTabla();
+        validarPasoArriendo();
+        validarPasoCliente();
     }
 
-    @FXML
-    private void registrarArriendo() {
-        try {
-            if (textFieldCodigo.getText().trim().isEmpty()) {
-                mostrarMensaje("Debe ingresar el código.");
-                return;
-            }
-            if (datePickerFechaArriendo.getValue() == null) {
-                mostrarMensaje("Debe seleccionar una fecha.");
-                return;
-            }
-            if (datePickerFechaArriendo.getValue().isBefore(LocalDate.now())) {
-                mostrarMensaje("La fecha no puede ser anterior a hoy.");
-                return;
-            }
-            if (textFieldRut.getText().trim().isEmpty()) {
-                mostrarMensaje("Debe ingresar el RUT.");
-                return;
-            }
-            if (textFieldNombre.getText().trim().isEmpty()) {
-                mostrarMensaje("Debe ingresar el nombre.");
-                return;
-            }
-            if (textFieldTelefono.getText().trim().isEmpty()) {
-                mostrarMensaje("Debe ingresar el teléfono.");
-                return;
-            }
-            String tipo = comboBoxTipoArriendo.getValue();
-            String modelo = comboBoxModeloEquipo.getValue();
-            if (tipo == null || modelo == null) {
-                mostrarMensaje("Debe seleccionar el tipo y modelo de arriendo.");
-                return;
-            }
-            String codigo = textFieldCodigo.getText().trim();
-            for (Arriendo a : listaArriendos) {
-                if (a.getCodigo().equals(codigo)) {
-                    mostrarMensaje("Este código de arriendo ya existe.");
-                    return;
-                }
-            }
-            String rut = textFieldRut.getText().trim();
-            String nombre = textFieldNombre.getText().trim();
-            String telefono = textFieldTelefono.getText().trim();
-            Cliente cliente = new Cliente(rut, nombre, telefono);
-            LocalDate fecha = datePickerFechaArriendo.getValue();
-            int dias = spinnerDias.getValue();
-            String estado = "PENDIENTE";
-            Arriendo a;
-            if ("Consola".equals(tipo)) {
-                a = new ArriendoConsola(
-                        codigo,
-                        fecha,
-                        estado,
-                        modelo,
-                        spinnerControles.getValue(),
-                        dias);
-            }else{
-                a = new ArriendoRealidadVirtual(
-                        codigo,
-                        fecha,
-                        estado,
-                        modelo,
-                        checkBoxJuegosExtra.isSelected(),
-                        dias);
-            }
-            a.setCliente(cliente);
-            boolean registrado = arriendoRepository.agregarArriendo(cliente, a);
-            if (registrado) {
-                cargarTabla();
-                limpiarFormulario();
-                mostrarMensaje("¡Arriendo registrado correctamente!");
-            }else{
-                mostrarMensaje("No se pudo registrar el arriendo en la base de datos.");
-            }
-        }catch (Exception ex) {
-            mostrarMensaje("Error al registrar el arriendo: " + ex.getMessage());
+    // Recibe el arriendo elegido en la tabla y deja el formulario listo para modificarlo.
+    public void cargarParaModificar(Arriendo arriendo) {
+        arriendoEnEdicion = arriendo;
+        labeltitulo.setText("Modificando " + arriendo.getCodigo());
+        buttonRegistrar.setText("Guardar cambios");
+        buttonVolver.setText("Cancelar");
+
+        textFieldCodigo.setText(arriendo.getCodigo());
+        textFieldCodigo.setDisable(true);
+        datePickerFechaArriendo.setValue(arriendo.getFechaArriendo());
+        spinnerDias.getValueFactory().setValue(arriendo.getDiasArriendo());
+
+        if (arriendo instanceof ArriendoConsola consola) {
+            comboBoxTipoArriendo.setValue("Consola");
+            comboBoxModeloEquipo.setValue(consola.getModeloConsola());
+            spinnerControles.getValueFactory().setValue(consola.getControlExtra());
+        } else if (arriendo instanceof ArriendoRealidadVirtual realidadVirtual) {
+            comboBoxTipoArriendo.setValue("Realidad Virtual");
+            comboBoxModeloEquipo.setValue(realidadVirtual.getModeloVisor());
+            checkBoxJuegosExtra.setSelected(realidadVirtual.isJuegosExtra());
         }
+
+        Cliente cliente = arriendo.getCliente();
+        if (cliente != null) {
+            textFieldRut.setText(cliente.getRut());
+            textFieldNombre.setText(cliente.getNombreCompleto());
+            textFieldTelefono.setText(cliente.getTelefono());
+        }
+        alCambiarDatosArriendo();
     }
 
-    @FXML
-    private void buscarArriendo() {
-        String codigo = textFieldBuscar.getText().trim();
-        if (codigo.isEmpty()) {
-            mostrarMensaje("Debe ingresar un código para buscar.");
-            return;
+    private void alCambiarTipo() {
+        String tipo = comboBoxTipoArriendo.getValue();
+        if ("Consola".equals(tipo)) {
+            comboBoxModeloEquipo.getItems().setAll("PlayStation 5", "Xbox Series X", "Nintendo Switch");
+            comboBoxModeloEquipo.setDisable(false);
+            spinnerControles.setDisable(false);
+            checkBoxJuegosExtra.setDisable(true);
+            checkBoxJuegosExtra.setSelected(false);
+        } else if ("Realidad Virtual".equals(tipo)) {
+            comboBoxModeloEquipo.getItems().setAll("Meta Quest 3", "PlayStation VR2");
+            comboBoxModeloEquipo.setDisable(false);
+            spinnerControles.setDisable(true);
+            spinnerControles.getValueFactory().setValue(0);
+            checkBoxJuegosExtra.setDisable(false);
         }
-        try {
-            Arriendo a = arriendoRepository.buscarArriendo(codigo);
-            if (a != null) {
-                ObservableList<Arriendo> datos =
-                        FXCollections.observableArrayList();
-                datos.add(a);
-                tableViewArriendos.setItems(datos);
-                tableViewArriendos.getSelectionModel().select(a);
-                mostrarMensaje("Arriendo encontrado.");
-            }else{
-                mostrarMensaje("No se encontró un arriendo con ese código.");
-            }
-        }catch (Exception ex) {
-            mostrarMensaje("Error al buscar el arriendo: " + ex.getMessage());
-        }
+        comboBoxModeloEquipo.setValue(null);
+        alCambiarDatosArriendo();
+    }
+
+    private void alCambiarDatosArriendo() {
+        actualizarResumen();
+        validarPasoArriendo();
     }
 
     private void actualizarResumen() {
@@ -215,148 +155,128 @@ public class ArriendoController {
             int controles = spinnerControles.getValue();
             total = (12000 * dias) + (3000 * controles);
             labelAccesorios.setText(controles + " controles extra");
-        }else if ("Realidad Virtual".equals(tipo)) {
+        } else if ("Realidad Virtual".equals(tipo)) {
             total = 15000 * dias;
             if (checkBoxJuegosExtra.isSelected()) {
                 total = total + 4000;
                 labelAccesorios.setText("Paquete de juegos extra");
-            }else{
+            } else {
                 labelAccesorios.setText("Sin juegos extra");
             }
         }
-
-        if (modelo != null) {
-            labellEquipo.setText(modelo);
-        } else {
-            labellEquipo.setText("Sin seleccionar");
-        }
+        labellEquipo.setText(modelo != null ? modelo : "Sin seleccionar");
         labelTotal.setText("$" + total);
     }
 
-    private void mostrarDatosArriendo(Arriendo a) {
-        textFieldCodigo.setText(a.getCodigo());
-        textFieldCodigo.setDisable(true);
-        datePickerFechaArriendo.setValue(a.getFechaArriendo());
-        Cliente cliente = a.getCliente();
+    private void validarPasoArriendo() {
+        String codigo = textFieldCodigo.getText().trim();
+        boolean formatoValido = codigo.matches("A[0-9]{3}");
+        boolean repetido = arriendoEnEdicion == null && codigosExistentes.contains(codigo);
+        if (!codigo.isEmpty() && !formatoValido) {
+            labelErrorCodigo.setText("Use el formato A000.");
+        } else if (repetido) {
+            labelErrorCodigo.setText("Ese código ya existe.");
+        } else {
+            labelErrorCodigo.setText("");
+        }
+        LocalDate fecha = datePickerFechaArriendo.getValue();
+        boolean fechaValida = fecha != null && (arriendoEnEdicion != null || !fecha.isBefore(LocalDate.now()));
+        boolean completo = comboBoxTipoArriendo.getValue() != null && comboBoxModeloEquipo.getValue() != null;
+        buttonSiguiente.setDisable(!(formatoValido && !repetido && fechaValida && completo));
+    }
 
-        if (cliente != null) {
-            textFieldRut.setText(cliente.getRut());
-            textFieldNombre.setText(cliente.getNombreCompleto());
-            textFieldTelefono.setText(cliente.getTelefono());
-        }
-        if (a instanceof ArriendoConsola) {
-            ArriendoConsola consola = (ArriendoConsola) a;
-            comboBoxTipoArriendo.setValue("Consola");
-            comboBoxModeloEquipo.setValue(consola.getModeloConsola());
-            spinnerDias.getValueFactory().setValue(consola.getDiasArriendo());
-            spinnerControles.getValueFactory().setValue(consola.getControlExtra());
-        }else if (a instanceof ArriendoRealidadVirtual) {
-            ArriendoRealidadVirtual realidadVirtual = (ArriendoRealidadVirtual) a;
-            comboBoxTipoArriendo.setValue("Realidad Virtual");
-            comboBoxModeloEquipo.setValue(realidadVirtual.getModeloVisor());
-            spinnerDias.getValueFactory().setValue(realidadVirtual.getDiasArriendo());
-            checkBoxJuegosExtra.setSelected(realidadVirtual.isJuegosExtra());
-        }
-        actualizarResumen();
+    private void validarPasoCliente() {
+        String rut = textFieldRut.getText().trim();
+        String nombre = textFieldNombre.getText().trim();
+        String telefono = textFieldTelefono.getText().trim();
+        boolean rutValido = rut.matches("[0-9]{7,8}-[0-9kK]");
+        boolean nombreValido = nombre.length() >= 3;
+        boolean telefonoValido = telefono.matches("[0-9]{9}");
+        labelErrorRut.setText(!rut.isEmpty() && !rutValido ? "Use el formato 12345678-9." : "");
+        labelErrorNombre.setText(!nombre.isEmpty() && !nombreValido ? "Escriba al menos 3 caracteres." : "");
+        labelErrorTelefono.setText(!telefono.isEmpty() && !telefonoValido ? "Debe tener 9 dígitos." : "");
+        buttonRegistrar.setDisable(!(rutValido && nombreValido && telefonoValido));
+    }
+
+    private void mostrarPaso(int paso) {
+        vBoxPasoArriendo.setVisible(paso == 1);
+        vBoxPasoArriendo.setManaged(paso == 1);
+        vBoxPasoCliente.setVisible(paso == 2);
+        vBoxPasoCliente.setManaged(paso == 2);
     }
 
     @FXML
-    private void modificarArriendo() {
-        Arriendo seleccionado =
-                tableViewArriendos.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            mostrarMensaje("Debe seleccionar un arriendo de la tabla.");
-            return;
-        }
+    private void siguiente() {
+        labelResumenArriendo.setText(textFieldCodigo.getText().trim() + " · "
+                + comboBoxTipoArriendo.getValue() + " · "
+                + comboBoxModeloEquipo.getValue() + " · Total " + labelTotal.getText());
+        mostrarPaso(2);
+        validarPasoCliente();
+    }
+
+    @FXML
+    private void atras() {
+        mostrarPaso(1);
+    }
+
+    @FXML
+    private void registrarArriendo() {
         try {
-            if (datePickerFechaArriendo.getValue() == null) {
-                mostrarMensaje("Debe seleccionar una fecha.");
-                return;
-            }
-            if (datePickerFechaArriendo.getValue().isBefore(LocalDate.now())) {
-                mostrarMensaje("La fecha no puede ser anterior a hoy.");
-                return;
-            }
-            if (textFieldRut.getText().trim().isEmpty()
-                    || textFieldNombre.getText().trim().isEmpty()
-                    || textFieldTelefono.getText().trim().isEmpty()) {
-                mostrarMensaje("Debe completar los datos del cliente.");
-                return;
-            }
-            String tipo = comboBoxTipoArriendo.getValue();
-            String modelo = comboBoxModeloEquipo.getValue();
-            if (tipo == null || modelo == null) {
-                mostrarMensaje("Debe seleccionar el tipo y modelo de arriendo.");
-                return;
-            }
             Cliente cliente = new Cliente(
                     textFieldRut.getText().trim(),
                     textFieldNombre.getText().trim(),
                     textFieldTelefono.getText().trim());
-            Arriendo nuevoArriendo;
-            if ("Consola".equals(tipo)) {
-                nuevoArriendo = new ArriendoConsola(
-                        seleccionado.getCodigo(),
-                        datePickerFechaArriendo.getValue(),
-                        seleccionado.getEstado(),
-                        modelo,
-                        spinnerControles.getValue(),
-                        spinnerDias.getValue());
-            }else{
-                nuevoArriendo = new ArriendoRealidadVirtual(
-                        seleccionado.getCodigo(),
-                        datePickerFechaArriendo.getValue(),
-                        seleccionado.getEstado(),
-                        modelo,
-                        checkBoxJuegosExtra.isSelected(),
-                        spinnerDias.getValue()
-                );
+            Arriendo arriendo = construirArriendo();
+            arriendo.setCliente(cliente);
+            boolean guardado;
+            if (arriendoEnEdicion != null) {
+                if (!confirmar("¿Guardar los cambios del arriendo " + arriendo.getCodigo() + "?")) {
+                    return;
+                }
+                guardado = arriendoRepository.modificarArriendo(cliente, arriendo);
+            } else {
+                guardado = arriendoRepository.agregarArriendo(cliente, arriendo);
             }
-            nuevoArriendo.setCliente(cliente);
-            boolean resultado = arriendoRepository.modificarArriendo(cliente, nuevoArriendo);
-            if (!resultado) {
-                mostrarMensaje("No se encontró el arriendo para modificar.");
+            if (!guardado) {
+                mostrarMensaje("No se pudo guardar el arriendo.");
                 return;
             }
-            limpiarFormulario();
-            cargarTabla();
-            mostrarMensaje("¡Arriendo modificado correctamente!");
-        } catch (Exception ex) {
-            mostrarMensaje("Error al modificar: " + ex.getMessage());
+            mostrarMensaje(arriendoEnEdicion != null
+                    ? "¡Arriendo modificado correctamente!"
+                    : "¡Arriendo registrado correctamente!");
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/gamezone/gamezone/lista-arriendos-view.fxml"));
+            Parent raiz = loader.load();
+            ListaArriendosController tabla = loader.getController();
+            tabla.resaltar(arriendo.getCodigo());
+            buttonRegistrar.getScene().setRoot(raiz);
+        } catch (IllegalArgumentException ex) {
+            mostrarMensaje(ex.getMessage());
+        } catch (SQLException ex) {
+            mostrarMensaje("No se pudo guardar el arriendo (¿el código ya existe?): " + ex.getMessage());
+        } catch (IOException ex) {
+            mostrarMensaje("No se pudo abrir la vista: " + ex.getMessage());
         }
     }
 
-    @FXML
-    private void eliminarArriendo() {
-        Arriendo a = tableViewArriendos.getSelectionModel().getSelectedItem();
-        if (a == null) {
-            mostrarMensaje("Debe seleccionar un arriendo de la tabla.");
-            return;
+    private Arriendo construirArriendo() {
+        String codigo = textFieldCodigo.getText().trim();
+        LocalDate fecha = datePickerFechaArriendo.getValue();
+        String estado = arriendoEnEdicion != null ? arriendoEnEdicion.getEstado() : "PENDIENTE";
+        String modelo = comboBoxModeloEquipo.getValue();
+        int dias = spinnerDias.getValue();
+        if ("Consola".equals(comboBoxTipoArriendo.getValue())) {
+            return new ArriendoConsola(codigo, fecha, estado, modelo, spinnerControles.getValue(), dias);
         }
-        try {
-            boolean eliminado = arriendoRepository.eliminarArriendo(a.getCodigo());
-            if (eliminado) {
-                mostrarMensaje("Arriendo eliminado correctamente.");
-                cargarTabla();
-                limpiarFormulario();
-            }else{
-                mostrarMensaje("No se pudo eliminar el arriendo.");
-            }
-        }catch (Exception e) {
-            mostrarMensaje("Error al eliminar: " + e.getMessage());
-        }
+        return new ArriendoRealidadVirtual(codigo, fecha, estado, modelo, checkBoxJuegosExtra.isSelected(), dias);
     }
 
     @FXML
     private void limpiarFormulario() {
-        tableViewArriendos.getSelectionModel().clearSelection();
-        textFieldCodigo.setDisable(false);
-        textFieldCodigo.clear();
+        if (arriendoEnEdicion == null) {
+            textFieldCodigo.clear();
+        }
         datePickerFechaArriendo.setValue(null);
-        textFieldRut.clear();
-        textFieldNombre.clear();
-        textFieldTelefono.clear();
-        comboBoxTipoArriendo.getSelectionModel().clearSelection();
+        comboBoxTipoArriendo.setValue(null);
         comboBoxModeloEquipo.getItems().clear();
         comboBoxModeloEquipo.setValue(null);
         comboBoxModeloEquipo.setDisable(true);
@@ -365,34 +285,33 @@ public class ArriendoController {
         spinnerControles.setDisable(true);
         checkBoxJuegosExtra.setSelected(false);
         checkBoxJuegosExtra.setDisable(true);
-        labelTotal.setText("$0");
-        labellEquipo.setText("Sin seleccionar");
-        labelAccesorios.setText("Sin accesorios");
+        textFieldRut.clear();
+        textFieldNombre.clear();
+        textFieldTelefono.clear();
+        mostrarPaso(1);
+        alCambiarDatosArriendo();
     }
 
-    public void cargarTabla() {
-        try {
-            tableColumnCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
-            tableColumnFecha.setCellValueFactory(new PropertyValueFactory<>("fechaArriendo"));
-            tableColumnEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
-            tableColumnTipoArriendo.setCellValueFactory(new PropertyValueFactory<>("tipoArriendo"));
-            tableColumnRut.setCellValueFactory(new PropertyValueFactory<>("rutClienteTabla"));
-            tableColumnNombre.setCellValueFactory(new PropertyValueFactory<>("nombreClienteTabla"));
-            tableColumnTelefono.setCellValueFactory(new PropertyValueFactory<>("telefonoClienteTabla"));
-            tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modeloTabla"));
-            tableColumnDias.setCellValueFactory(new PropertyValueFactory<>("diasTabla"));
-            tableColumnControles.setCellValueFactory(new PropertyValueFactory<>("controlesTabla"));
-            tableColumnTotal.setCellValueFactory(new PropertyValueFactory<>("total"));
-            listaArriendos.clear();
-            listaArriendos.addAll(arriendoRepository.obtenerArriendos());
-            ObservableList<Arriendo> data = FXCollections.observableArrayList(listaArriendos);
-            tableViewArriendos.setItems(data);
-        }catch (Exception ex) {
-            mostrarMensaje("Error al cargar la tabla: " + ex.getMessage());
+    @FXML
+    private void volver() throws IOException {
+        String destino = "/cl/duoc/gamezone/gamezone/inicio-view.fxml";
+        if (arriendoEnEdicion != null) {
+            destino = "/cl/duoc/gamezone/gamezone/lista-arriendos-view.fxml";
         }
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(destino));
+        buttonVolver.getScene().setRoot(loader.load());
     }
 
-    public void mostrarMensaje(String mensaje) {
+    private boolean confirmar(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("GameZone");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        Optional<ButtonType> respuesta = alerta.showAndWait();
+        return respuesta.isPresent() && respuesta.get() == ButtonType.OK;
+    }
+
+    private void mostrarMensaje(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.INFORMATION);
         alerta.setTitle("GameZone");
         alerta.setHeaderText(null);
@@ -400,4 +319,3 @@ public class ArriendoController {
         alerta.showAndWait();
     }
 }
-

@@ -160,9 +160,9 @@ public class ArriendoRepository {
         String tipo = rs.getString("tipo_arriendo");
         String modelo = rs.getString("modelo_equipo");
         Arriendo arriendo;
-        if (tipo.equals("Consola")) {
+        if (tipo.equalsIgnoreCase("Consola")) {
             arriendo = new ArriendoConsola(codigo, fecha, estado, modelo, rs.getInt("controles_extra"), dias);
-        } else if (tipo.equals("Realidad Virtual")) {
+        } else if (tipo.equalsIgnoreCase("Realidad Virtual")) {
             arriendo = new ArriendoRealidadVirtual(codigo, fecha, estado, modelo, rs.getBoolean("incluye_juegos_extra"), dias);
         } else {
             throw new SQLException("Tipo de arriendo desconocido: " + tipo);

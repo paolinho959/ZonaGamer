@@ -14,6 +14,7 @@ public abstract class Arriendo {
         setCodigo(codigo);
         setFechaArriendo(fechaArriendo);
         setEstado(estado);
+        setDiasArriendo(diasArriendo);
     }
 
     public String getCodigo() {
