@@ -82,6 +82,22 @@ public class ArriendoRepository {
         return arriendos;
     }
 
+    public List<Arriendo> obtenerArriendos(String estado) throws SQLException {
+        List<Arriendo> arriendos = new ArrayList<>();
+        int estadoId = buscarIdEstado(estado);
+        String sql = "SELECT * FROM arriendo WHERE estado_id = ? ORDER BY id";
+        try (Connection con = abrirConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, estadoId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    arriendos.add(mapearArriendo(rs));
+                }
+            }
+        }
+        return arriendos;
+    }
+
     public Arriendo buscarArriendo(String codigo) throws SQLException {
         String sql = "SELECT * FROM arriendo WHERE codigo = ?";
         try (Connection con = abrirConexion();
